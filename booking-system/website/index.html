@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLOUD 9 Spa</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { background-color: #f8f7f5; color: #333; overflow-x: hidden; }
+
+    /* HERO */
+    header { position: relative; height: 100vh; width: 100%; overflow: hidden; }
+    header video { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: -1; }
+    .hero-text { position: absolute; top: 50%; left: 10%; transform: translateY(-50%); color: white; }
+    .hero-text h1 { font-size: 3rem; margin-bottom: 1rem; text-shadow: 2px 2px 10px rgba(0,0,0,0.5); }
+    .hero-text p { font-size: 1.5rem; margin-bottom: 1.5rem; text-shadow: 1px 1px 8px rgba(0,0,0,0.5); }
+    .btn-book { background-color: #cda26e; border: none; padding: 1rem 2rem; color: white; font-size: 1rem; cursor: pointer; border-radius: 5px; transition: 0.3s; position: relative; }
+    .btn-book:hover { background-color: #b58855; }
+    #musicToggle { position: absolute; top: 20px; right: 20px; background-color: rgba(0,0,0,0.5); color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 20px; cursor: pointer; z-index: 2; }
+
+    /* MODAL */
+    .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
+    .modal-content { background: white; width: 90%; max-width: 900px; padding: 2rem; border-radius: 10px; max-height: 90vh; overflow-y: auto; position: relative; }
+    .modal-close { position: absolute; top: 1rem; right: 1rem; font-size: 1.5rem; cursor: pointer; }
+    .services { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-bottom: 2rem; }
+    .service-card { background: #faf9f7; border-radius: 10px; width: 200px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.1); padding-bottom: 1rem; transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer; }
+    .service-card:hover { transform: scale(1.05); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    .service-card.selected { border: 2px solid #cda26e; box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+    .service-card img { width: 100%; border-top-left-radius: 10px; border-top-right-radius: 10px; height: 150px; object-fit: cover; }
+    .service-card h3 { margin: 0.5rem 0; }
+    .service-card p { font-size: 0.9rem; padding: 0 0.5rem; }
+    .service-card .price { font-weight: bold; margin-top: 0.5rem; }
+
+    .booking-form { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+    .booking-form input, .booking-form select, .booking-form button { padding: 0.75rem; font-size: 1rem; border-radius: 5px; border: 1px solid #ccc; width: 100%; }
+    .booking-form button { background-color: #cda26e; color: white; border: none; cursor: pointer; transition: 0.3s; }
+    .booking-form button:hover { background-color: #b58855; }
+
+    /* SECTIONS */
+    section { padding: 4rem 2rem; }
+    section h2 { text-align: center; margin-bottom: 2rem; font-size: 2rem; color: #555; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+    .grid img { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+    /* FOOTER */
+    footer { text-align: center; padding: 3rem 2rem; background: #333; color: white; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+    footer p { margin: 0; font-size: 1rem; }
+    footer a { color: #cda26e; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media(max-width:768px){ .hero-text h1 { font-size: 2rem; } .hero-text p { font-size: 1rem; } .services { flex-direction: column; align-items: center; } }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <header>
+    <video autoplay muted loop id="heroVideo">
+      <source src="videos/IMG_4509.MP4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <button id="musicToggle">♪</button>
+    <div class="hero-text">
+      <h1>CLOUD 9 Spa</h1>
+      <p>Relax. Restore. Renew your wellness</p>
+      <button class="btn-book" id="openModalBtn">Book Me</button>
+    </div>
+    <audio id="bgMusic" loop>
+      <source src="music/spa-434509.mp3" type="audio/mpeg">
+      Your browser does not support the audio element.
+    </audio>
+    <script>
+      const music = document.getElementById('bgMusic');
+      const toggle = document.getElementById('musicToggle');
+      document.body.addEventListener('click', () => { if(music.paused) music.play(); }, { once: true });
+      toggle.addEventListener('click', () => { if(music.paused) { music.play(); toggle.textContent = '♫'; } else { music.pause(); toggle.textContent = '♪'; } });
+    </script>
+  </header>
+
+  <!-- MODAL -->
+  <div class="modal" id="bookingModal">
+    <div class="modal-content">
+      <span class="modal-close" id="closeModal">&times;</span>
+      <h2>Book Your Treatment</h2>
+
+      <div class="services">
+        <div class="service-card" data-service="Deep Tissue Massage">
+          <img src="images/deep tissue/IMG_4510.JPG.jpeg" alt="Deep Tissue Massage">
+          <h3>Deep Tissue Massage</h3>
+          <p>Intense massage to release deep muscle tension and improve flexibility.</p>
+          <p class="price">₦35,000</p>
+        </div>
+        <div class="service-card" data-service="Aromatherapy Massage">
+          <img src="images/aromatherapy/IMG_4511.JPG.jpeg" alt="Aromatherapy Massage">
+          <h3>Aromatherapy Massage</h3>
+          <p>Relaxing massage using essential oils to soothe mind and body.</p>
+          <p class="price">₦45,000</p>
+        </div>
+        <div class="service-card" data-service="Hot Stone Therapy">
+          <img src="images/hotstone/IMG_4512.JPG.jpeg" alt="Hot Stone Therapy">
+          <h3>Hot Stone Therapy</h3>
+          <p>Warm stones applied to muscles for deep relaxation and tension relief.</p>
+          <p class="price">₦60,000</p>
+        </div>
+        <div class="service-card" data-service="Premium Wellness Package">
+          <img src="images/luxuryspa/IMG_4513.JPG.jpeg" alt="Premium Wellness Package">
+          <h3>Premium Wellness Package</h3>
+          <p>Combination of massage, manicure, pedicure, and aromatherapy for complete relaxation.</p>
+          <p class="price">₦150,000</p>
+        </div>
+      </div>
+
+      <form class="booking-form" id="bookingForm">
+        <label for="service">Select Service</label>
+        <select id="service" required>
+          <option value="">--Choose a service--</option>
+          <option value="Deep Tissue Massage">Deep Tissue Massage</option>
+          <option value="Aromatherapy Massage">Aromatherapy Massage</option>
+          <option value="Hot Stone Therapy">Hot Stone Therapy</option>
+          <option value="Premium Wellness Package">Premium Wellness Package</option>
+        </select>
+
+        <label for="name">Your Name</label>
+        <input type="text" id="name" placeholder="Your Full Name" required>
+
+        <label for="phone">Phone Number</label>
+        <input type="text" id="phone" placeholder="08012345678" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com" required>
+
+        <label for="date">Preferred Date</label>
+        <input type="date" id="date" required>
+
+        <label for="time">Preferred Time</label>
+        <input type="time" id="time" required>
+
+        <button type="submit">Book Now</button>
+      </form>
+
+      <p style="margin-top:1rem; font-weight:bold;">
+        After selecting your service, send proof of payment to <a href="mailto:Olisechibogu@gmail.com">Olisechibogu@gmail.com</a>
+        (Account: Opay 8062203506, Name: Ebinum Chibogu)
+      </p>
+    </div>
+  </div>
+
+  <!-- TEAM -->
+  <section>
+    <h2>THE TEAM</h2>
+    <div class="grid">
+      <img src="images/ourstaffs/IMG_4518.JPG.jpeg" alt="Staff 1">
+      <img src="images/ourstaffs/IMG_4519.JPG.jpeg" alt="Staff 2">
+      <img src="images/ourstaffs/IMG_4520.JPG.jpeg" alt="Staff 3">
+      <img src="images/ourstaffs/IMG_4521.JPG.jpeg" alt="Staff 4">
+    </div>
+  </section>
+
+  <!-- SPA VIEW -->
+  <section>
+    <h2>THE VIEW</h2>
+    <div class="grid">
+      <img src="images/spaviews/IMG_4514.JPG.jpeg" alt="Spa View 1">
+      <img src="images/spaviews/IMG_4515.JPG.jpeg" alt="Spa View 2">
+      <img src="images/spaviews/IMG_4516.JPG.jpeg" alt="Spa View 3">
+      <img src="images/spaviews/IMG_4517.JPG.jpeg" alt="Spa View 4">
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p><strong>CLOUD 9 Spa</strong></p>
+    <p>Email: <a href="mailto:Olisechibogu@gmail.com">Olisechibogu@gmail.com</a> | Phone: +234 8062203506</p>
+    <p>Experience wellness, relaxation, and tranquility at your fingertips.</p>
+  </footer>
+
+  <script>
+    // Modal open/close
+    const modal = document.getElementById('bookingModal');
+    const btn = document.getElementById('openModalBtn');
+    const span = document.getElementById('closeModal');
+    btn.onclick = () => { modal.style.display = 'flex'; }
+    span.onclick = () => { modal.style.display = 'none'; }
+    window.onclick = (event) => { if(event.target === modal) modal.style.display = 'none'; }
+
+    // Service card click
+    const serviceCards = document.querySelectorAll('.service-card');
+    const serviceSelect = document.getElementById('service');
+    serviceCards.forEach(card => {
+      card.addEventListener('click', () => {
+        serviceCards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        serviceSelect.value = card.getAttribute('data-service');
+      });
+    });
+
+    // Booking form submit
+    const form = document.getElementById('bookingForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        service_name: document.getElementById('service').value,
+        date: document.getElementById('date').value,
+        time: document.getElementById('time').value,
+        customer_name: document.getElementById('name').value,
+        customer_phone: document.getElementById('phone').value,
+        customer_email: document.getElementById('email').value
+      };
+
+      try {
+        const res = await fetch("https://4ertevn9zd.execute-api.us-east-1.amazonaws.com/book", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        alert(result.message || "Booking successful!");
+        form.reset();
+        modal.style.display = 'none';
+      } catch(err) {
+        alert("Booking failed, try again.");
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
